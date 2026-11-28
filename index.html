@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Clay.ref</title>
+  <meta name="description" content="Quadro de referências visuais infinito — funciona no computador e no celular.">
+  <meta name="theme-color" content="#1d1d21">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div id="stage">
+    <div id="world"></div>
+    <div id="overlay"></div>
+  </div>
+
+  <div id="empty" hidden>
+    <div class="empty-card">
+      <svg class="i big" viewBox="0 0 24 24"><path d="M4 5h11v11H4zM9 9h11v11H9z"/></svg>
+      <h1>Seu board está vazio</h1>
+      <p class="desk">Arraste imagens para cá, cole com <kbd>Ctrl</kbd>+<kbd>V</kbd> ou clique em <b>+</b>.</p>
+      <p class="touch">Toque em <b>+</b> para escolher da galeria, ou compartilhe imagens de outros apps para o Clay.ref.</p>
+    </div>
+  </div>
+
+  <div id="topbar">
+    <div class="bar">
+      <button data-act="boards" class="board-btn"><span id="boardName">Board</span></button>
+    </div>
+    <div class="bar">
+      <button data-act="undo"></button>
+      <button data-act="redo"></button>
+      <span class="sep"></span>
+      <button data-act="fit"></button>
+      <button data-act="add" class="accent"></button>
+      <button data-act="paste"></button>
+      <button data-act="more"></button>
+    </div>
+  </div>
+
+  <nav id="selbar" class="bar" hidden>
+    <button data-act="flip"></button>
+    <button data-act="gray"></button>
+    <button data-act="front"></button>
+    <button data-act="back"></button>
+    <button data-act="equalize"></button>
+    <button data-act="resetRot"></button>
+    <button data-act="duplicate"></button>
+    <button data-act="copy"></button>
+    <button data-act="exportPng"></button>
+    <span class="sep"></span>
+    <button data-act="delete" class="danger"></button>
+  </nav>
+
+  <div id="menu" class="menu" hidden></div>
+  <div id="toast" role="status"></div>
+
+  <dialog id="boardsDlg">
+    <div class="dlg-head">
+      <h2>Boards</h2>
+      <button class="icon-btn" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div id="boardList"></div>
+    <div class="dlg-foot">
+      <button id="newBoard" class="btn primary">+ Novo board</button>
+      <button id="importBoard" class="btn">Abrir arquivo .clayref</button>
+    </div>
+  </dialog>
+
+  <dialog id="helpDlg">
+    <div class="dlg-head">
+      <h2>Atalhos e gestos</h2>
+      <button class="icon-btn" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="help">
+      <h3>Celular / tablet</h3>
+      <table>
+        <tr><td>Arrastar no vazio</td><td>Mover o board</td></tr>
+        <tr><td>Pinça no vazio</td><td>Zoom</td></tr>
+        <tr><td>Arrastar imagem</td><td>Mover imagem</td></tr>
+        <tr><td>Pinça em imagem selecionada</td><td>Redimensionar / girar</td></tr>
+        <tr><td>Segurar o dedo</td><td>Menu de ações</td></tr>
+        <tr><td>Toque duplo no vazio</td><td>Enquadrar tudo</td></tr>
+        <tr><td>Toque duplo na imagem</td><td>Zoom na imagem</td></tr>
+        <tr><td>Compartilhar → Clay.ref</td><td>Mandar imagens da galeria / outros apps</td></tr>
+      </table>
+      <h3>Computador</h3>
+      <table>
+        <tr><td>Roda do mouse</td><td>Zoom</td></tr>
+        <tr><td>Botão do meio / direito, ou Espaço + arrastar</td><td>Mover o board</td></tr>
+        <tr><td>Arrastar no vazio</td><td>Seleção em caixa</td></tr>
+        <tr><td>Shift + clique</td><td>Adicionar/remover da seleção</td></tr>
+        <tr><td>Cantos / bolinha de cima</td><td>Redimensionar / girar (Shift = 15°)</td></tr>
+        <tr><td>Clique direito sem arrastar</td><td>Menu de ações</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>V</kbd> / arrastar arquivos</td><td>Adicionar imagens</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Desfazer · Refazer</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>A</kbd> · <kbd>Ctrl</kbd>+<kbd>D</kbd> · <kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>Selecionar tudo · Duplicar · Copiar imagem</td></tr>
+        <tr><td><kbd>Del</kbd></td><td>Excluir</td></tr>
+        <tr><td><kbd>F</kbd> · <kbd>1</kbd></td><td>Enquadrar · Zoom 100%</td></tr>
+        <tr><td><kbd>H</kbd> · <kbd>G</kbd></td><td>Espelhar · Preto e branco</td></tr>
+        <tr><td><kbd>P</kbd></td><td>Organizar em grade</td></tr>
+        <tr><td><kbd>]</kbd> · <kbd>[</kbd></td><td>Trazer para frente · Enviar para trás</td></tr>
+        <tr><td>Setas (Shift = 10×)</td><td>Ajuste fino da posição</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd> · <kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>Salvar · Abrir arquivo .clayref</td></tr>
+      </table>
+      <p class="mute">Tudo é salvo automaticamente neste aparelho. Para levar um board do computador para o celular (ou vice-versa), use <b>Salvar arquivo .clayref</b> e abra o arquivo no outro aparelho.</p>
+    </div>
+  </dialog>
+
+  <input type="file" id="fileImg" accept="image/*" multiple hidden>
+  <input type="file" id="fileBoard" accept=".clayref,application/json" hidden>
+
+  <script src="app.js"></script>
+</body>
+</html>
