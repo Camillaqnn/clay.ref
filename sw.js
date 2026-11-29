@@ -1,5 +1,5 @@
 /* Clay.ref service worker — funciona offline e recebe imagens compartilhadas no Android */
-const VERSION = 'clayref-v1';
+const VERSION = 'clayref-v2';
 const ASSETS = [
   './',
   'index.html',

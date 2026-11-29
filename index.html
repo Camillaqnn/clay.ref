@@ -23,13 +23,13 @@
       <svg class="i big" viewBox="0 0 24 24"><path d="M4 5h11v11H4zM9 9h11v11H9z"/></svg>
       <h1>Seu board está vazio</h1>
       <p class="desk">Arraste imagens para cá, cole com <kbd>Ctrl</kbd>+<kbd>V</kbd> ou clique em <b>+</b>.</p>
-      <p class="touch">Toque em <b>+</b> para escolher da galeria, ou compartilhe imagens de outros apps para o Clay.ref.</p>
+      <p class="touch">Toque em <b>+</b> para escolher imagens da galeria<span class="no-embed">, ou compartilhe imagens de outros apps para o Clay.ref</span>.</p>
     </div>
   </div>
 
   <div id="topbar">
     <div class="bar">
-      <button data-act="boards" class="board-btn"><span id="boardName">Board</span></button>
+      <button data-act="boards" class="board-btn"><span id="boardName">Board</span><span id="boardVis" class="board-vis" hidden></span><span id="roChip" class="ro-chip" hidden>Só ver</span></button>
     </div>
     <div class="bar">
       <button data-act="undo"></button>
@@ -43,17 +43,39 @@
   </div>
 
   <nav id="selbar" class="bar" hidden>
+    <button data-act="multi"></button>
+    <span class="sep"></span>
+    <button data-act="crop"></button>
     <button data-act="flip"></button>
     <button data-act="gray"></button>
     <button data-act="front"></button>
     <button data-act="back"></button>
     <button data-act="equalize"></button>
     <button data-act="resetRot"></button>
+    <button data-act="groupToggle"></button>
+    <button data-act="lock"></button>
     <button data-act="duplicate"></button>
     <button data-act="copy"></button>
     <button data-act="exportPng"></button>
+    <button data-act="selMore"></button>
     <span class="sep"></span>
     <button data-act="delete" class="danger"></button>
+  </nav>
+
+  <div id="colorPanel" class="bar color-panel" hidden>
+    <span id="colorSwatch" class="swatch"></span>
+    <span class="color-txt"><code id="colorHex">#000000</code><span id="colorRgb" class="mute"></span></span>
+    <button id="colorCopy" class="txt">Copiar</button>
+    <button id="colorAgain" title="Pegar outra cor" aria-label="Pegar outra cor"><svg class="i" viewBox="0 0 24 24"><path d="M15 4l5 5-2 2-5-5zM13 6l-8 8v5h5l8-8M3 21l2-2"/></svg></button>
+    <button id="colorClose" title="Fechar" aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div id="colorRecent" class="color-recent"></div>
+  </div>
+
+  <nav id="cropbar" class="bar" hidden>
+    <button id="cropReset" class="txt">Restaurar</button>
+    <span class="sep"></span>
+    <button id="cropCancel" class="txt">Cancelar</button>
+    <button id="cropOk" class="txt accent">Concluir</button>
   </nav>
 
   <div id="menu" class="menu" hidden></div>
@@ -65,9 +87,13 @@
       <button class="icon-btn" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div id="boardList"></div>
+    <div id="trashBox"></div>
     <div class="dlg-foot">
+      <button id="newPublic" class="btn primary" hidden>+ Público</button>
+      <button id="newPrivate" class="btn" hidden>+ Privado</button>
       <button id="newBoard" class="btn primary">+ Novo board</button>
       <button id="importBoard" class="btn">Abrir arquivo .clayref</button>
+      <p id="cloudNote" class="mute cloud-note" hidden>Você está vendo os boards públicos. Só quem tem permissão para editar este link cria e muda boards na nuvem; boards que você criar aqui ficam só neste aparelho.</p>
     </div>
   </dialog>
 
@@ -84,9 +110,18 @@
         <tr><td>Arrastar imagem</td><td>Mover imagem</td></tr>
         <tr><td>Pinça em imagem selecionada</td><td>Redimensionar / girar</td></tr>
         <tr><td>Segurar o dedo</td><td>Menu de ações</td></tr>
+        <tr><td>Botão <b>Selecionar várias</b></td><td>Cada toque soma à seleção; arrastar no vazio seleciona em caixa</td></tr>
+        <tr><td>Botão <b>Recortar</b></td><td>Arraste as bordas; toque em Concluir</td></tr>
+        <tr><td>Botão <b>Colar</b></td><td>Segure o dedo na área e toque em Colar</td></tr>
+        <tr><td>Botão <b>⋯</b> da barra de baixo</td><td>Todas as ações do que está selecionado</td></tr>
+        <tr><td>Botão <b>Agrupar</b></td><td>Os itens selecionados passam a ser tocados e movidos juntos (toque de novo para desagrupar)</td></tr>
+        <tr><td>Botão <b>Bloquear</b></td><td>Trava o item no lugar: ele não é mais selecionado nem movido. Segure o dedo nele → Desbloquear</td></tr>
+        <tr><td>Toque duplo num texto</td><td>Editar o texto</td></tr>
+        <tr><td>Selo de corrente numa imagem</td><td>Imagem só vinculada a um site: use “Salvar imagem vinculada no aparelho”</td></tr>
+        <tr><td>Boards apagados</td><td>Ficam 30 dias na Lixeira, dentro de Boards</td></tr>
         <tr><td>Toque duplo no vazio</td><td>Enquadrar tudo</td></tr>
         <tr><td>Toque duplo na imagem</td><td>Zoom na imagem</td></tr>
-        <tr><td>Compartilhar → Clay.ref</td><td>Mandar imagens da galeria / outros apps</td></tr>
+        <tr class="no-embed"><td>Compartilhar → Clay.ref</td><td>Mandar imagens da galeria / outros apps</td></tr>
       </table>
       <h3>Computador</h3>
       <table>
@@ -94,25 +129,74 @@
         <tr><td>Botão do meio / direito, ou Espaço + arrastar</td><td>Mover o board</td></tr>
         <tr><td>Arrastar no vazio</td><td>Seleção em caixa</td></tr>
         <tr><td>Shift + clique</td><td>Adicionar/remover da seleção</td></tr>
-        <tr><td>Cantos / bolinha de cima</td><td>Redimensionar / girar (Shift = 15°)</td></tr>
+        <tr><td>Arrastar imagem</td><td>Encaixa nas bordas das outras (segure Alt para soltar livre)</td></tr>
+        <tr><td><kbd>C</kbd></td><td>Recortar (Enter conclui, Esc cancela)</td></tr>
+        <tr><td><kbd>T</kbd> · duplo clique no texto</td><td>Adicionar texto · Editar texto</td></tr>
+        <tr><td><kbd>I</kbd></td><td>Conta-gotas: clique na imagem para pegar a cor</td></tr>
+        <tr><td><kbd>Shift</kbd>+<kbd>H</kbd> · <kbd>O</kbd> · <kbd>0</kbd></td><td>Espelhar na vertical · Opacidade · Tamanho original</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd></td><td>Copiar, recortar e colar itens (também entre boards)</td></tr>
+        <tr><td>Cantos / bolinha de cima</td><td>Redimensionar (encaixa nas bordas; Alt solta livre) / girar (Shift = 15°)</td></tr>
         <tr><td>Clique direito sem arrastar</td><td>Menu de ações</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>V</kbd> / arrastar arquivos</td><td>Adicionar imagens</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Desfazer · Refazer</td></tr>
-        <tr><td><kbd>Ctrl</kbd>+<kbd>A</kbd> · <kbd>Ctrl</kbd>+<kbd>D</kbd> · <kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>Selecionar tudo · Duplicar · Copiar imagem</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>A</kbd> · <kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>Selecionar tudo · Duplicar</td></tr>
         <tr><td><kbd>Del</kbd></td><td>Excluir</td></tr>
         <tr><td><kbd>F</kbd> · <kbd>1</kbd></td><td>Enquadrar · Zoom 100%</td></tr>
         <tr><td><kbd>H</kbd> · <kbd>G</kbd></td><td>Espelhar · Preto e branco</td></tr>
         <tr><td><kbd>P</kbd></td><td>Organizar em grade</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>G</kbd> · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd></td><td>Agrupar · Desagrupar</td></tr>
+        <tr><td>Alt + clique num item agrupado</td><td>Pega só aquele item do grupo</td></tr>
+        <tr><td><kbd>L</kbd> · <kbd>Shift</kbd>+<kbd>L</kbd></td><td>Bloquear no board · Desbloquear tudo</td></tr>
+        <tr><td>Clique direito num item bloqueado</td><td>Desbloquear</td></tr>
         <tr><td><kbd>]</kbd> · <kbd>[</kbd></td><td>Trazer para frente · Enviar para trás</td></tr>
         <tr><td>Setas (Shift = 10×)</td><td>Ajuste fino da posição</td></tr>
-        <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd> · <kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>Salvar · Abrir arquivo .clayref</td></tr>
+        <tr class="no-embed"><td><kbd>Ctrl</kbd>+<kbd>S</kbd> · <kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>Salvar · Abrir arquivo .clayref</td></tr>
       </table>
-      <p class="mute">Tudo é salvo automaticamente neste aparelho. Para levar um board do computador para o celular (ou vice-versa), use <b>Salvar arquivo .clayref</b> e abra o arquivo no outro aparelho.</p>
+      <p class="mute embed-only">Tudo é salvo automaticamente neste navegador. Cada aparelho tem os seus boards. Use <b>Exportar PNG</b> para baixar uma imagem do board, e <b>Salvar arquivo</b> (menu ⋯) para levar o board para outro aparelho: abra o arquivo <b>.clayref.json</b> lá com <b>Abrir arquivo</b>.</p>
+      <p class="mute no-embed">Tudo é salvo automaticamente neste aparelho. Para levar um board do computador para o celular (ou vice-versa), use <b>Salvar arquivo .clayref</b> e abra o arquivo no outro aparelho.</p>
+    </div>
+  </dialog>
+
+  <dialog id="askDlg">
+    <form id="askForm">
+      <div class="dlg-head"><h2 id="askTitle"></h2></div>
+      <div class="ask-body">
+        <p id="askText"></p>
+        <input id="askInput" type="text" autocomplete="off" aria-label="Nome">
+      </div>
+      <div class="dlg-foot">
+        <button type="submit" id="askOk" class="btn primary">OK</button>
+        <button type="button" id="askAlt" class="btn primary" hidden></button>
+        <button type="button" id="askCancel" class="btn">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="pasteDlg">
+    <div class="dlg-head">
+      <h2>Colar imagem</h2>
+      <button class="icon-btn" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="paste-body">
+      <p class="mute touch">Segure o dedo na área abaixo e toque em <b>Colar</b>.</p>
+      <p class="mute desk">Clique na área abaixo e aperte <kbd>Ctrl</kbd>+<kbd>V</kbd>.</p>
+      <div id="pasteZone" class="paste-zone" contenteditable="true" role="textbox" aria-label="Área para colar a imagem"></div>
+    </div>
+  </dialog>
+
+  <dialog id="exportDlg">
+    <div class="dlg-head">
+      <h2>Imagem exportada</h2>
+      <button class="icon-btn" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="export-body">
+      <p class="mute">Para salvar: no computador, clique com o botão direito na imagem e escolha <b>Salvar imagem como</b>. No celular, segure o dedo na imagem.</p>
+      <img id="exportImg" alt="Board exportado">
     </div>
   </dialog>
 
   <input type="file" id="fileImg" accept="image/*" multiple hidden>
-  <input type="file" id="fileBoard" accept=".clayref,application/json" hidden>
+  <input type="file" id="fileBoard" accept=".clayref,.json,application/json" hidden>
 
   <script src="app.js"></script>
 </body>

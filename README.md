@@ -11,6 +11,7 @@ Quadro de referências visuais infinito, no estilo PureRef, que roda no **comput
 - **Android:** compartilhar imagens de qualquer app (galeria, Pinterest, navegador…) direto para o Clay.ref
 - Mover, redimensionar, girar, espelhar, preto e branco, trazer para frente/enviar para trás, duplicar
 - Organizar em grade automaticamente e igualar a altura das imagens
+- **Agrupar** imagens (elas passam a ser selecionadas e movidas juntas) e **bloquear** imagens no lugar (não são mais selecionadas nem movidas — clique direito ou segurar o dedo nelas → Desbloquear)
 - Vários boards, com salvamento automático
 - Exportar o board (ou a seleção) como PNG
 - Salvar/abrir arquivos `.clayref` para levar um board de um aparelho para outro
@@ -42,6 +43,8 @@ Quadro de referências visuais infinito, no estilo PureRef, que roda no **comput
 | `Ctrl+Z` / `Ctrl+Shift+Z` | Desfazer / refazer |
 | `Ctrl+A` `Ctrl+D` `Ctrl+C` `Del` | Selecionar tudo, duplicar, copiar imagem, excluir |
 | `F` `1` `P` `H` `G` `[` `]` | Enquadrar, zoom 100%, organizar, espelhar, P&B, trás, frente |
+| `Ctrl+G` / `Ctrl+Shift+G` | Agrupar / desagrupar (Alt+clique pega só um item do grupo) |
+| `L` / `Shift+L` | Bloquear no board / desbloquear tudo |
 | `Ctrl+S` / `Ctrl+O` | Salvar / abrir `.clayref` |
 
 ## Publicar (GitHub Pages)
